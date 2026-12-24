@@ -21,31 +21,41 @@ function solve(text: string): number {
   }
   if (s < 0 || e < 0 || s === e) return -1;
   distF[s] = 0; distB[e] = 0;
-  let frontierF: number[] = [s], frontierB: number[] = [e];
+  // Precomputed flat index offsets for the 8 knight moves.
+  const OFF = new Int32Array(8);
+  for (let k = 0; k < 8; k++) OFF[k] = DR[k] * n + DC[k];
+  let bufF = new Int32Array(n * n), bufB = new Int32Array(n * n);
+  bufF[0] = s; bufB[0] = e;
+  let headF = 0, tailF = 1, headB = 0, tailB = 1;
   let dF = 0, dB = 0, best = Infinity;
-  while (frontierF.length && frontierB.length) {
+  while (headF < tailF && headB < tailB) {
     // Expand the smaller frontier by one full level.
-    const expandF = frontierF.length <= frontierB.length;
-    const frontier = expandF ? frontierF : frontierB;
+    const expandF = (tailF - headF) <= (tailB - headB);
+    const bufSelf = expandF ? bufF : bufB;
+    const bufOther = expandF ? bufB : bufF;
     const distSelf = expandF ? distF : distB;
     const distOther = expandF ? distB : distF;
+    let head = expandF ? headF : headB;
+    let tail = expandF ? tailF : tailB;
     const d = expandF ? dF : dB;
-    const next: number[] = [];
-    for (const cur of frontier) {
+    const nextHead = tail;
+    const end = tail;
+    for (; head < end; head++) {
+      const cur = bufSelf[head];
       const r = (cur / n) | 0, c = cur % n;
       for (let k = 0; k < 8; k++) {
         const nr = r + DR[k], nc = c + DC[k];
         if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
-        const ni = nr * n + nc;
+        const ni = cur + OFF[k];
         if (distSelf[ni] !== -1) continue;
         distSelf[ni] = d + 1;
-        next.push(ni);
+        bufSelf[tail++] = ni;
         const od = distOther[ni];
         if (od >= 0 && d + 1 + od < best) best = d + 1 + od;
       }
     }
-    if (expandF) { frontierF = next; dF++; if (dF + dB >= best) break; }
-    else { frontierB = next; dB++; if (dB + dF >= best) break; }
+    if (expandF) { headF = nextHead; tailF = tail; dF++; if (dF + dB >= best) break; }
+    else { headB = nextHead; tailB = tail; dB++; if (dB + dF >= best) break; }
   }
   return best === Infinity ? -1 : best;
 }
