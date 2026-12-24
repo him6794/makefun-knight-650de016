@@ -8,19 +8,18 @@ function solve(text: string): number {
   const lines = text.split('\n');
   const n = parseInt(lines[0], 10);
   let s = -1, e = -1;
-  const blocked = new Uint8Array(n * n);
+  const distF = new Int32Array(n * n).fill(-1);
+  const distB = new Int32Array(n * n).fill(-1);
   for (let r = 0; r < n; r++) {
     const row = lines[1 + r] || '';
     for (let c = 0; c < n; c++) {
       const ch = row[c];
-      if (ch === '#') blocked[r * n + c] = 1;
+      if (ch === '#') { distF[r * n + c] = -2; distB[r * n + c] = -2; }
       else if (ch === 'S') s = r * n + c;
       else if (ch === 'E') e = r * n + c;
     }
   }
   if (s < 0 || e < 0 || s === e) return -1;
-  const distF = new Int32Array(n * n).fill(-1);
-  const distB = new Int32Array(n * n).fill(-1);
   distF[s] = 0; distB[e] = 0;
   let frontierF: number[] = [s], frontierB: number[] = [e];
   let dF = 0, dB = 0, best = Infinity;
@@ -38,11 +37,11 @@ function solve(text: string): number {
         const nr = r + DR[k], nc = c + DC[k];
         if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
         const ni = nr * n + nc;
-        if (blocked[ni] || distSelf[ni] !== -1) continue;
+        if (distSelf[ni] !== -1) continue;
         distSelf[ni] = d + 1;
         next.push(ni);
         const od = distOther[ni];
-        if (od !== -1 && d + 1 + od < best) best = d + 1 + od;
+        if (od >= 0 && d + 1 + od < best) best = d + 1 + od;
       }
     }
     if (expandF) { frontierF = next; dF++; if (dF + dB >= best) break; }
