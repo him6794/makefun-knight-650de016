@@ -4,6 +4,7 @@ const I = process.env.MAKEFUN_INPUT_DIR || process.env.INPUT_DIR || '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR || process.env.OUTPUT_DIR || '/output';
 const DR = new Int8Array([-2,-2,-1,-1,1,1,2,2]);
 const DC = new Int8Array([-1,1,-2,2,-2,2,-1,1]);
+let _bufF = new Int32Array(0), _bufB = new Int32Array(0);
 function solve(buf: Buffer): number {
   // Parse n from the first line, then scan the board bytes directly
   // (no split('\n') / per-row string slicing).
@@ -35,7 +36,8 @@ function solve(buf: Buffer): number {
   distF[s] = 0; distB[e] = 0;
   const OFF = new Int32Array(8);
   for (let k = 0; k < 8; k++) OFF[k] = DR[k] * W + DC[k];
-  let bufF = new Int32Array(W * W), bufB = new Int32Array(W * W);
+  if (_bufF.length < W * W) { _bufF = new Int32Array(W * W); _bufB = new Int32Array(W * W); }
+  const bufF = _bufF, bufB = _bufB;
   bufF[0] = s; bufB[0] = e;
   let headF = 0, tailF = 1, headB = 0, tailB = 1;
   let dF = 0, dB = 0, best = Infinity;
