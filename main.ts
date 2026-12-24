@@ -16,12 +16,10 @@ function solve(buf: Buffer): number {
   p++; // skip '\n'
   let s = -1, e = -1;
   const W = n + 4;
-  const distF = new Int32Array(W * W).fill(-2);
-  const distB = new Int32Array(W * W).fill(-2);
-  for (let r = 2; r < W - 2; r++) {
-    distF.fill(-1, r * W + 2, r * W + (W - 2));
-    distB.fill(-1, r * W + 2, r * W + (W - 2));
-  }
+  const distF = new Int32Array(W * W).fill(-1);
+  const distB = new Int32Array(W * W).fill(-1);
+  for (let i = 0; i < W; i++) { distF[i] = -2; distB[i] = -2; distF[W + i] = -2; distB[W + i] = -2; distF[(W - 2) * W + i] = -2; distB[(W - 2) * W + i] = -2; distF[(W - 1) * W + i] = -2; distB[(W - 1) * W + i] = -2; }
+  for (let r = 1; r < W - 1; r++) { distF[r * W] = -2; distB[r * W] = -2; distF[r * W + 1] = -2; distB[r * W + 1] = -2; distF[r * W + W - 2] = -2; distB[r * W + W - 2] = -2; distF[r * W + W - 1] = -2; distB[r * W + W - 1] = -2; }
   const boardStart = p;
   for (let r = 0; r < n; r++) {
     const base = (r + 2) * W + 2;
