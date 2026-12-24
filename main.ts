@@ -11,15 +11,11 @@ function solve(text: string): number {
   // Padded by 2: perimeter ring stays -2 (blocked), so neighbor lookups
   // never need bounds checks. Board cell (r,c) lives at (r+2)*W + (c+2).
   const W = n + 4;
-  const distF = new Int32Array(W * W).fill(-1);
-  const distB = new Int32Array(W * W).fill(-1);
-  for (let i = 0; i < W; i++) {
-    for (const r of [0, 1, W - 2, W - 1]) {
-      distF[r * W + i] = -2; distB[r * W + i] = -2;
-    }
-    for (const c of [0, 1, W - 2, W - 1]) {
-      distF[i * W + c] = -2; distB[i * W + c] = -2;
-    }
+  const distF = new Int32Array(W * W).fill(-2);
+  const distB = new Int32Array(W * W).fill(-2);
+  for (let r = 2; r < W - 2; r++) {
+    distF.fill(-1, r * W + 2, r * W + (W - 2));
+    distB.fill(-1, r * W + 2, r * W + (W - 2));
   }
   for (let r = 0; r < n; r++) {
     const row = lines[1 + r] || '';
