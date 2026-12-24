@@ -22,15 +22,16 @@ function solve(buf: Buffer): number {
     distF.fill(-1, r * W + 2, r * W + (W - 2));
     distB.fill(-1, r * W + 2, r * W + (W - 2));
   }
+  const boardStart = p;
   for (let r = 0; r < n; r++) {
     const base = (r + 2) * W + 2;
+    const off = boardStart + r * (n + 1);
     for (let c = 0; c < n; c++) {
-      const ch = buf[p++];
+      const ch = buf[off + c];
       if (ch === 35) { distF[base + c] = -2; distB[base + c] = -2; } // '#'
       else if (ch === 83) s = base + c; // 'S'
       else if (ch === 69) e = base + c; // 'E'
     }
-    if (buf[p] === 10) p++; // row terminator
   }
   if (s < 0 || e < 0 || s === e) return -1;
   distF[s] = 0; distB[e] = 0;
