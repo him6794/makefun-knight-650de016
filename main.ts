@@ -8,23 +8,35 @@ function solve(text: string): number {
   const lines = text.split('\n');
   const n = parseInt(lines[0], 10);
   let s = -1, e = -1;
-  const distF = new Int32Array(n * n).fill(-1);
-  const distB = new Int32Array(n * n).fill(-1);
+  // Padded by 2: perimeter ring stays -2 (blocked), so neighbor lookups
+  // never need bounds checks. Board cell (r,c) lives at (r+2)*W + (c+2).
+  const W = n + 4;
+  const distF = new Int32Array(W * W).fill(-1);
+  const distB = new Int32Array(W * W).fill(-1);
+  for (let i = 0; i < W; i++) {
+    for (const r of [0, 1, W - 2, W - 1]) {
+      distF[r * W + i] = -2; distB[r * W + i] = -2;
+    }
+    for (const c of [0, 1, W - 2, W - 1]) {
+      distF[i * W + c] = -2; distB[i * W + c] = -2;
+    }
+  }
   for (let r = 0; r < n; r++) {
     const row = lines[1 + r] || '';
     for (let c = 0; c < n; c++) {
+      const idx = (r + 2) * W + (c + 2);
       const ch = row[c];
-      if (ch === '#') { distF[r * n + c] = -2; distB[r * n + c] = -2; }
-      else if (ch === 'S') s = r * n + c;
-      else if (ch === 'E') e = r * n + c;
+      if (ch === '#') { distF[idx] = -2; distB[idx] = -2; }
+      else if (ch === 'S') s = idx;
+      else if (ch === 'E') e = idx;
     }
   }
   if (s < 0 || e < 0 || s === e) return -1;
   distF[s] = 0; distB[e] = 0;
   // Precomputed flat index offsets for the 8 knight moves.
   const OFF = new Int32Array(8);
-  for (let k = 0; k < 8; k++) OFF[k] = DR[k] * n + DC[k];
-  let bufF = new Int32Array(n * n), bufB = new Int32Array(n * n);
+  for (let k = 0; k < 8; k++) OFF[k] = DR[k] * W + DC[k];
+  let bufF = new Int32Array(W * W), bufB = new Int32Array(W * W);
   bufF[0] = s; bufB[0] = e;
   let headF = 0, tailF = 1, headB = 0, tailB = 1;
   let dF = 0, dB = 0, best = Infinity;
@@ -42,10 +54,7 @@ function solve(text: string): number {
     const end = tail;
     for (; head < end; head++) {
       const cur = bufSelf[head];
-      const r = (cur / n) | 0, c = cur % n;
       for (let k = 0; k < 8; k++) {
-        const nr = r + DR[k], nc = c + DC[k];
-        if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
         const ni = cur + OFF[k];
         if (distSelf[ni] !== -1) continue;
         distSelf[ni] = d + 1;
