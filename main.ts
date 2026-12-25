@@ -34,7 +34,7 @@ function solve(buf: Buffer): number {
   }
   if (s < 0 || e < 0 || s === e) return -1;
   distF[s] = 0; distB[e] = 0;
-  const OFF = new Int32Array(8);
+  const OFF: number[] = [];
   for (let k = 0; k < 8; k++) OFF[k] = DR[k] * W + DC[k];
   if (_bufF.length < W * W) { _bufF = new Int32Array(W * W); _bufB = new Int32Array(W * W); }
   const bufF = _bufF, bufB = _bufB;
@@ -52,15 +52,17 @@ function solve(buf: Buffer): number {
     const d = expandF ? dF : dB;
     const nextHead = end;
     let tail = end;
+    const d1 = d + 1;
     for (; head < end; head++) {
       const cur = bufSelf[head];
       for (let k = 0; k < 8; k++) {
         const ni = cur + OFF[k];
-        if (distSelf[ni] !== -1) continue;
-        distSelf[ni] = d + 1;
-        bufSelf[tail++] = ni;
-        const od = distOther[ni];
-        if (od >= 0 && d + 1 + od < best) best = d + 1 + od;
+        if (distSelf[ni] === -1) {
+          distSelf[ni] = d1;
+          bufSelf[tail++] = ni;
+          const od = distOther[ni];
+          if (od >= 0 && d1 + od < best) best = d1 + od;
+        }
       }
     }
     if (expandF) { headF = nextHead; tailF = tail; dF++; if (dF + dB >= best) break; }
