@@ -53,10 +53,10 @@ function solve(buf: Buffer): number {
     const nextHead = end;
     let tail = end;
     const d1 = d + 1;
+    const o0 = OFF[0], o1 = OFF[1], o2 = OFF[2], o3 = OFF[3], o4 = OFF[4], o5 = OFF[5], o6 = OFF[6], o7 = OFF[7];
     for (; head < end; head++) {
       const cur = bufSelf[head];
       {
-        const o0 = OFF[0], o1 = OFF[1], o2 = OFF[2], o3 = OFF[3], o4 = OFF[4], o5 = OFF[5], o6 = OFF[6], o7 = OFF[7];
         let ni = cur + o0; if (distSelf[ni] === -1) { distSelf[ni] = d1; bufSelf[tail++] = ni; const od = distOther[ni]; if (od >= 0 && d1 + od < best) best = d1 + od; }
         ni = cur + o1; if (distSelf[ni] === -1) { distSelf[ni] = d1; bufSelf[tail++] = ni; const od = distOther[ni]; if (od >= 0 && d1 + od < best) best = d1 + od; }
         ni = cur + o2; if (distSelf[ni] === -1) { distSelf[ni] = d1; bufSelf[tail++] = ni; const od = distOther[ni]; if (od >= 0 && d1 + od < best) best = d1 + od; }
